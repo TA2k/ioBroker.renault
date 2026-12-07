@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "renault",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "news": {
+      "1.1.1": {
+        "en": "The buttons that read the battery, climate control or location status no longer fail now and then with a timeout error.",
+        "de": "Die Knöpfe, die den Status von Batterie, Klimatisierung oder Standort lesen, scheitern nicht mehr ab und zu mit einem Timeout-Fehler.",
+        "ru": "Кнопки, считывающие состояние батареи, климат-контроля или местоположение, больше не завершаются время от времени ошибкой тайм-аута.",
+        "pt": "Os botões que leem o estado da bateria, da climatização ou da localização já não falham de vez em quando com um erro de tempo limite.",
+        "nl": "De knoppen die de status van de accu, de klimaatregeling of de locatie lezen, mislukken niet meer af en toe met een time-outfout.",
+        "fr": "Les boutons qui lisent l’état de la batterie, de la climatisation ou de la position n’échouent plus de temps en temps avec une erreur de délai d’attente.",
+        "it": "I pulsanti che leggono lo stato della batteria, della climatizzazione o della posizione non falliscono più occasionalmente con un errore di timeout.",
+        "es": "Los botones que leen el estado de la batería, la climatización o la ubicación ya no fallan de vez en cuando con un error de tiempo de espera.",
+        "pl": "Przyciski odczytujące stan baterii, klimatyzacji lub lokalizacji już nie kończą się od czasu do czasu błędem przekroczenia limitu czasu.",
+        "uk": "Кнопки, які зчитують стан акумулятора, клімат-контролю чи місцезнаходження, більше не завершуються час від часу помилкою тайм-ауту.",
+        "zh-cn": "读取电池、空调或位置状态的按钮不再偶尔因超时错误而失败。"
+      },
       "1.1.0": {
         "en": "New button in the settings to test the login before saving.\nAccounts that need a login code by email work again. The code is requested and confirmed in the settings.\nThe login is kept across restarts.\nA space around the email no longer breaks the login (#82).\nThe country setting is shown in the language of the admin.\nMap widgets now find the vehicle position.",
         "de": "Neuer Knopf in den Einstellungen, um die Anmeldung vor dem Speichern zu testen.\nKonten, die bei der Anmeldung einen Code per E-Mail brauchen, funktionieren wieder. Der Code wird in den Einstellungen angefordert und bestätigt.\nDie Anmeldung bleibt über Neustarts erhalten.\nEin Leerzeichen vor oder nach der E-Mail-Adresse verhindert die Anmeldung nicht mehr (#82).\nDie Einstellung des Landes wird in der Sprache des Admins angezeigt.\nKarten-Widgets finden jetzt die Position des Fahrzeugs.",
@@ -80,19 +93,6 @@
         "pl": "Dodano dziennik błędów",
         "uk": "Додано журнал помилок",
         "zh-cn": "添加错误日志"
-      },
-      "0.0.21": {
-        "en": "fix login",
-        "de": "Login korrigiert",
-        "ru": "Исправлен вход",
-        "pt": "Correção do login",
-        "nl": "Login gerepareerd",
-        "fr": "Correction de la connexion",
-        "it": "Correzione del login",
-        "es": "Corrección del inicio de sesión",
-        "pl": "Naprawa logowania",
-        "uk": "Виправлено вхід",
-        "zh-cn": "修复登录"
       }
     },
     "titleLang": {
