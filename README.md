@@ -195,7 +195,7 @@ above; the adapter does not create it, and removes it if an older version had cr
 
 ### **WORK IN PROGRESS**
 
-- The buttons refreshBattery, refreshClimate and refreshLocation no longer fail now and then with "Timeout (-1) is smaller than 0".
+- The buttons that read the battery, climate or location status no longer fail now and then with a timeout error.
 
 ### 1.1.0 (2026-10-22)
 
