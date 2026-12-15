@@ -192,7 +192,7 @@
       "name": "ZOE phase 2",
       "endpoints": {
         "actions/charge-start": "default",
-        "actions/charge-stop": "kcm-pause-resume",
+        "actions/charge-stop": null,
         "actions/horn-start": null,
         "actions/hvac-start": "default",
         "actions/lights-start": null,

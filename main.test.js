@@ -2220,7 +2220,6 @@ describe('commands', () => {
     [undefined, 'chargingStart', KCA_CHARGE, { type: 'ChargingStart', attributes: { action: 'start' } }],
     [undefined, 'chargingStop', KCA_CHARGE, { type: 'ChargingStart', attributes: { action: 'stop' } }],
     ['X102VE', 'chargingStart', KCA_CHARGE, { type: 'ChargingStart', attributes: { action: 'start' } }],
-    ['X102VE', 'chargingStop', KCM_PAUSE, { type: 'ChargePauseResume', attributes: { action: 'pause' } }],
     ['XBG1VE', 'chargingStart', KCM_PAUSE, { type: 'ChargePauseResume', attributes: { action: 'resume' } }],
     ['XBG1VE', 'chargingStop', KCM_PAUSE, { type: 'ChargePauseResume', attributes: { action: 'pause' } }],
     ['XCB1VE', 'chargingStart', '/kamereon/kcm/v1/vehicles/VIN1/charge/start?', { type: 'ChargingStart', attributes: { action: 'start' } }],
@@ -2241,7 +2240,8 @@ describe('commands', () => {
     });
   }
 
-  for (const code of ['XCB1VE', 'R5E1VE', 'A5E1AE']) {
+  // the Zoe phase 2 accepts the pause request of renault-api but keeps charging (renault-api #2133)
+  for (const code of ['XCB1VE', 'R5E1VE', 'A5E1AE', 'X102VE']) {
     it(`creates no chargingStop and sends nothing for it on model ${code}, which cannot stop`, async () => {
       const adapter = await ready({}, code);
       expect(adapter.objects.has('renault.0.VIN1.remote.chargingStop')).to.equal(false);
@@ -2503,7 +2503,9 @@ describe('remote objects', () => {
     const commands = ['chargingStart', 'chargingStop', 'climateStart', 'climateStop', 'climateTemperature'];
     // renault-api does not list charge-set-mode for the Zoe phase 2 and the XJA1VP, nor
     // refresh-location for any of these, so they get the default
-    expect(await ids('X102VE')).to.deep.equal(sorted('chargeMode', ...location, ...battery, ...climate, ...commands, ...always));
+    expect(await ids('X102VE')).to.deep.equal(
+      sorted('chargeMode', ...location, ...battery, ...climate, ...commands.filter((id) => id !== 'chargingStop'), ...always),
+    );
     expect(await ids('R5E1VE')).to.deep.equal(
       sorted(
         'chargeLimitMin',
@@ -2696,7 +2698,7 @@ describe('model endpoint table', () => {
         .map(([key, mode]) => code + ' ' + key + ' ' + mode),
     );
     expect(unknown).to.deep.equal([]);
-    expect(table.models.X102VE.endpoints['actions/charge-stop']).to.equal('kcm-pause-resume');
+    expect(table.models.X102VE.endpoints['actions/charge-stop']).to.equal(null);
   });
 
   it('matches the model table in the README', () => {
@@ -2780,10 +2782,17 @@ describe('model endpoint table', () => {
     expect(parseModels(source)).to.deep.equal({
       X102VE: {
         name: 'ZOE phase 2',
-        endpoints: { 'actions/charge-start': 'default', 'actions/charge-stop': 'kcm-pause-resume', 'lock-status': null },
+        // renault-api names the pause request, which the Zoe phase 2 ignores
+        endpoints: { 'actions/charge-start': 'default', 'actions/charge-stop': null, 'lock-status': null },
       },
       XBG1VE: { name: '', endpoints: { 'lock-status': null } },
     });
+    // another stop request from renault-api is kept, so a fix upstream gets through
+    const fixedUpstream = source.replace('mode="kcm-pause-resume"', 'mode="kcm"');
+    expect(parseModels(fixedUpstream).X102VE.endpoints['actions/charge-stop']).to.equal('kcm');
+    // a model renault-api no longer lists is not created by the exception
+    const withoutZoe = source.replace(/ {4}"X102VE": \{[\s\S]*?\n {4}\},\n/, '');
+    expect(parseModels(withoutZoe)).to.deep.equal({ XBG1VE: { name: '', endpoints: { 'lock-status': null } } });
     expect(() =>
       parseModels(source.replace('"actions/charge-stop-via-pause-resume": EndpointDefinition', '"other": EndpointDefinition')),
     ).to.throw('Unknown endpoint definition');

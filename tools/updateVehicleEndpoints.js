@@ -30,6 +30,16 @@ const COLUMNS = [
 ];
 
 /**
+ * Requests renault-api lists but the car ignores; they become null, so the adapter creates no button
+ * for them. Each applies only while renault-api still names that mode, so a changed request from
+ * upstream gets through.
+ */
+const IGNORED_BY_CAR = {
+  // the Zoe phase 2 accepts the pause but keeps charging (renault-api #2133)
+  X102VE: { 'actions/charge-stop': 'kcm-pause-resume' },
+};
+
+/**
  * Cut the Python dict literal assigned to `name` (from its opening brace to the closing brace at
  * column 0).
  *
@@ -92,6 +102,13 @@ function parseModels(source) {
   }
   if (!Object.keys(models).length) {
     throw new Error('No models found in _VEHICLE_ENDPOINTS');
+  }
+  for (const [code, ignored] of Object.entries(IGNORED_BY_CAR)) {
+    for (const [key, mode] of Object.entries(ignored)) {
+      if (models[code]?.endpoints[key] === mode) {
+        models[code].endpoints[key] = null;
+      }
+    }
   }
   return models;
 }

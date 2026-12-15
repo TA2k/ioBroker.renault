@@ -65,7 +65,7 @@ the table gets every request; what the car rejects is asked again once a day. Yo
 | SCENIC E-TECH                           | XCB1SE | yes     | yes     | yes     | yes            | no            | yes           | yes           | no            | ?      |
 | TWINGO III                              | X071VE | yes     | yes     | ?       | ?              | ?             | ?             | ?             | no            | ?      |
 | ZOE phase 1                             | X101VE | yes     | yes     | yes     | yes            | ?             | no            | ?             | no            | ?      |
-| ZOE phase 2                             | X102VE | yes     | yes     | yes     | yes            | yes           | no            | no            | yes           | ?      |
+| ZOE phase 2                             | X102VE | yes     | yes     | yes     | yes            | no            | no            | no            | yes           | ?      |
 
 ### Dacia
 
@@ -134,6 +134,9 @@ in `general.vehicleDetails.model.code`):
 
 - A button the model does not support is not created. Models that cannot stop charging remotely,
   for example the Megane E-Tech, Renault 4, Renault 5 and Alpine A290, have no `chargingStop`.
+  Neither has the Zoe phase 2: the cloud accepts the request that renault-api lists for it, but
+  the car keeps charging. To end a charge at a certain level, switch off the power of the wallbox
+  or the charging cable, for example with a smart plug that is rated for the continuous current.
 - Renault 4, Renault 5, Alpine A290, Scenic E-Tech and Master E-Tech charge by schedule. On these
   models `chargingStart` **switches off all charge programs**, as the My Renault app does; switch
   them on again in the app.
@@ -192,6 +195,10 @@ above; the adapter does not create it, and removes it if an older version had cr
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- The Zoe phase 2 no longer gets the `chargingStop` button. The car ignored the request and kept charging. The button is removed on the next start; see the README for another way to end a charge.
 
 ### 1.1.1 (2026-12-07)
 
