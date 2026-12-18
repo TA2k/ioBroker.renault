@@ -151,6 +151,9 @@
     "connectionType": "cloud",
     "dataSource": "poll",
     "messagebox": true,
+    "supportedMessages": {
+      "health": true
+    },
     "adminUI": {
       "config": "json"
     },

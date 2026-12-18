@@ -126,6 +126,7 @@ class Renault extends SettingsLogin {
     // a space around the email makes Gigya answer 403042 Invalid LoginID; the password stays as typed
     this.config.username = String(this.config.username ?? '').trim();
     if (!this.config.username || !this.config.password) {
+      this.credentialsMissing = true;
       this.log.error('Email or password is missing. Enter both in the adapter settings; the adapter does nothing until then.');
       return;
     }

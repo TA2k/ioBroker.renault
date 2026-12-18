@@ -199,6 +199,7 @@ above; the adapter does not create it, and removes it if an older version had cr
 ### **WORK IN PROGRESS**
 
 - The Zoe phase 2 no longer gets the `chargingStop` button. The car ignored the request and kept charging. The button is removed on the next start; see the README for another way to end a charge.
+- On the "Health" page of admin 8.4.0 and later, the adapter tells why it is not working: email or password missing, login rejected, login code by email needed, or request quota used up.
 
 ### 1.1.1 (2026-12-07)
 

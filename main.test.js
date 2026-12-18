@@ -3848,3 +3848,146 @@ describe('after unload', () => {
     expect(adapter.timeouts).to.have.length(0);
   });
 });
+
+describe('health page of admin', () => {
+  const { healthFindings } = require('./lib/health');
+  const QUOTA = { errors: [{ errorCode: 'err.func.wired.overloaded', errorMessage: 'You have reached your quota limit' }] };
+
+  /**
+   * @param {any} adapter
+   * @param {boolean} [withCallback]
+   */
+  async function health(adapter, withCallback = true) {
+    adapter.sendTo.resetHistory();
+    await adapter.onMessage(
+      /** @type {ioBroker.Message} */ (
+        /** @type {unknown} */ ({
+          command: 'getHealth',
+          message: { lang: 'de' },
+          from: 'system.adapter.admin.0',
+          callback: withCallback ? { id: 1 } : undefined,
+        })
+      ),
+    );
+    return adapter.sendTo.lastCall?.args;
+  }
+  /** @param {any} adapter */
+  const checks = async (adapter) => (await health(adapter))[2].map((finding) => finding.check + ' ' + finding.severity);
+
+  it('answers admin with no finding while the adapter works', async () => {
+    const adapter = setup();
+    await adapter.onReady();
+    const args = await health(adapter);
+    expect(args.slice(0, 3)).to.deep.equal(['system.adapter.admin.0', 'getHealth', []]);
+    expect(args[3]).to.deep.equal({ id: 1 });
+  });
+
+  it('does not answer without a callback', async () => {
+    const adapter = setup();
+    expect(await health(adapter, false)).to.equal(undefined);
+  });
+
+  for (const [name, config] of [
+    ['email', { username: '  ' }],
+    ['password', { password: '' }],
+  ]) {
+    it(`reports the missing ${name} as an error`, async () => {
+      const adapter = setup();
+      Object.assign(adapter.config, config);
+      await adapter.onReady();
+      expect(await checks(adapter)).to.deep.equal(['credentialsMissing error']);
+    });
+  }
+
+  it('reports a rejected login as an error', async () => {
+    const adapter = setup({ 'accounts.login': { errorCode: 403042, errorMessage: 'Invalid LoginID' } });
+    await adapter.onReady();
+    expect(await checks(adapter)).to.deep.equal(['loginRejected error']);
+  });
+
+  it('reports a pending login code as a warning only, the adapter notifies itself', async () => {
+    const adapter = setup({ 'accounts.login': { errorCode: 403101, errorMessage: 'Account Pending TFA Verification', regToken: 'R' } });
+    await adapter.onReady();
+    expect(adapter.registerNotification.callCount).to.equal(1);
+    expect(await checks(adapter)).to.deep.equal(['loginCode warning']);
+  });
+
+  it('does not report a cloud that is only unreachable, admin reports the connection itself', async () => {
+    const adapter = setup({ 'accounts.login': new Error('ECONNRESET') });
+    await adapter.onReady();
+    expect(adapter.states['info.connection']).to.equal(false);
+    expect(await checks(adapter)).to.deep.equal([]);
+  });
+
+  it('reports the quota pause with the minutes left and drops it when the pause ends', async () => {
+    const now = useClock();
+    const adapter = setup({ '/battery-status': httpError(429, {}, QUOTA) });
+    await adapter.onReady();
+    const findings = (await health(adapter))[2];
+    expect(findings.map((finding) => finding.check + ' ' + finding.severity + ' ' + finding.lens)).to.deep.equal([
+      'quotaPaused warning running',
+    ]);
+    expect(findings[0].message.en).to.include('about 15 more minutes');
+    expect(findings[0].message.de).to.include('etwa 15 Minuten');
+    now.tick(15 * 60 * 1000);
+    expect(await checks(adapter)).to.deep.equal([]);
+  });
+
+  it('never puts email or password into a finding', async () => {
+    const adapter = setup({ 'accounts.login': { errorCode: 403042, errorMessage: 'Invalid LoginID' } });
+    await adapter.onReady();
+    const text = JSON.stringify((await health(adapter))[2]);
+    expect(text).to.not.include('user@example.com').and.not.include('secret');
+  });
+
+  describe('findings from the status', () => {
+    const OK = { credentialsMissing: false, loginRejected: false, twoFactorRequired: false, quotaPausedUntil: 0 };
+    const at = 1_000_000;
+    /** @param {Partial<typeof OK>} status */
+    const of = (status, now = at) => healthFindings({ ...OK, ...status }, now).map((finding) => finding.check);
+
+    it('reports one cause at a time, the first that stops the adapter', () => {
+      expect(of({ credentialsMissing: true, loginRejected: true, twoFactorRequired: true, quotaPausedUntil: at + 1 })).to.deep.equal([
+        'credentialsMissing',
+      ]);
+      // a pending code also sets loginRejected
+      expect(of({ loginRejected: true, twoFactorRequired: true })).to.deep.equal(['loginCode']);
+      expect(of({ loginRejected: true, quotaPausedUntil: at + 1 })).to.deep.equal(['loginRejected']);
+    });
+
+    it('rounds the minutes of the pause up and ends it on the dot', () => {
+      const minutes = (until) => healthFindings({ ...OK, quotaPausedUntil: until }, at)[0]?.message.en.match(/about (\d+) more/)?.[1];
+      expect(minutes(at + 1)).to.equal('1');
+      expect(minutes(at + 60 * 1000)).to.equal('1');
+      expect(minutes(at + 60 * 1000 + 1)).to.equal('2');
+      expect(of({ quotaPausedUntil: at })).to.deep.equal([]);
+      expect(of({ quotaPausedUntil: at - 1 })).to.deep.equal([]);
+    });
+
+    for (const until of [NaN, Infinity, -Infinity, undefined]) {
+      it('ignores a pause end of ' + String(until), () => {
+        expect(of({ quotaPausedUntil: /** @type {number} */ (until) })).to.deep.equal([]);
+      });
+    }
+
+    it('gives every finding the fields admin needs, in English and German', () => {
+      const all = [
+        ...healthFindings({ ...OK, credentialsMissing: true }, at),
+        ...healthFindings({ ...OK, loginRejected: true }, at),
+        ...healthFindings({ ...OK, loginRejected: true, twoFactorRequired: true }, at),
+        ...healthFindings({ ...OK, quotaPausedUntil: at + 1 }, at),
+      ];
+      expect(all).to.have.length(4);
+      for (const finding of all) {
+        expect(finding.check).to.match(/^[A-Za-z0-9_-]+$/);
+        expect(['error', 'warning', 'info']).to.include(finding.severity);
+        expect(['running', 'config']).to.include(finding.lens);
+        for (const text of [finding.title, finding.message]) {
+          expect(Object.keys(text)).to.deep.equal(['en', 'de']);
+          expect(text.en).to.be.a('string').and.not.equal('');
+          expect(text.de).to.be.a('string').and.not.equal('');
+        }
+      }
+    });
+  });
+});
