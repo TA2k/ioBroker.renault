@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "renault",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "news": {
+      "1.2.0": {
+        "en": "The Zoe phase 2 no longer gets the `chargingStop` button. The car ignored the request and kept charging. The button is removed on the next start; see the README for another way to end a charge.\nOn the \"Health\" page of admin 8.4.0 and later, the adapter tells why it is not working: email or password missing, login rejected, login code by email needed, or request quota used up.",
+        "de": "Die Zoe Phase 2 bekommt den Knopf `chargingStop` nicht mehr. Das Auto ignorierte den Befehl und lud weiter. Der Knopf wird beim nächsten Start entfernt; einen anderen Weg, das Laden zu beenden, beschreibt die README.\nAuf der Seite „Health“ von Admin 8.4.0 und neuer nennt der Adapter, warum er nicht arbeitet: E-Mail oder Passwort fehlt, Anmeldung abgelehnt, Anmeldecode per E-Mail nötig oder Abfragekontingent aufgebraucht.",
+        "ru": "Zoe второй фазы больше не получает кнопку `chargingStop`. Автомобиль игнорировал команду и продолжал заряжаться. Кнопка удаляется при следующем запуске; другой способ завершить зарядку описан в README.\nНа странице «Health» в admin 8.4.0 и новее адаптер сообщает, почему он не работает: не указаны адрес электронной почты или пароль, вход отклонён, нужен код входа из письма или исчерпана квота запросов.",
+        "pt": "O Zoe fase 2 não recebe mais o botão `chargingStop`. O carro ignorava o pedido e continuava carregando. O botão é removido na próxima inicialização; o README descreve outra forma de encerrar uma carga.\nNa página \"Health\" do admin 8.4.0 e posteriores, o adaptador informa por que não funciona: e-mail ou senha ausente, login recusado, código de login por e-mail necessário ou cota de solicitações esgotada.",
+        "nl": "De Zoe fase 2 krijgt niet langer de knop `chargingStop`. De auto negeerde het verzoek en bleef opladen. De knop wordt bij de volgende start verwijderd; zie de README voor een andere manier om het opladen te beëindigen.\nOp de pagina \"Health\" van admin 8.4.0 en hoger geeft de adapter aan waarom hij niet werkt: e-mailadres of wachtwoord ontbreekt, aanmelding geweigerd, inlogcode per e-mail nodig of aanvraagquotum opgebruikt.",
+        "fr": "La Zoe phase 2 n'a plus le bouton `chargingStop`. La voiture ignorait la demande et continuait à charger. Le bouton est retiré au prochain démarrage ; le README décrit une autre façon d'arrêter une charge.\nSur la page « Health » d'admin 8.4.0 et versions ultérieures, l'adaptateur indique pourquoi il ne fonctionne pas : e-mail ou mot de passe manquant, connexion refusée, code de connexion par e-mail nécessaire ou quota de requêtes épuisé.",
+        "it": "La Zoe fase 2 non riceve più il pulsante `chargingStop`. L'auto ignorava la richiesta e continuava a caricare. Il pulsante viene rimosso al prossimo avvio; il README descrive un altro modo per terminare una ricarica.\nNella pagina «Health» di admin 8.4.0 e successivi, l'adattatore indica perché non funziona: email o password mancante, accesso rifiutato, codice di accesso via email necessario o quota di richieste esaurita.",
+        "es": "El Zoe fase 2 ya no recibe el botón `chargingStop`. El coche ignoraba la orden y seguía cargando. El botón se elimina en el próximo inicio; el README describe otra forma de terminar una carga.\nEn la página «Health» de admin 8.4.0 y posteriores, el adaptador indica por qué no funciona: falta el correo o la contraseña, inicio de sesión rechazado, se necesita el código de acceso por correo o cuota de solicitudes agotada.",
+        "pl": "Zoe fazy 2 nie dostaje już przycisku `chargingStop`. Samochód ignorował polecenie i dalej się ładował. Przycisk zostanie usunięty przy następnym uruchomieniu; inny sposób zakończenia ładowania opisuje README.\nNa stronie „Health” w admin 8.4.0 i nowszych adapter informuje, dlaczego nie działa: brak adresu e-mail lub hasła, logowanie odrzucone, potrzebny kod logowania z e-maila lub wyczerpany limit zapytań.",
+        "uk": "Zoe другої фази більше не отримує кнопку `chargingStop`. Автомобіль ігнорував команду й продовжував заряджатися. Кнопка видаляється під час наступного запуску; інший спосіб завершити зарядку описано в README.\nНа сторінці «Health» в admin 8.4.0 і новіших адаптер повідомляє, чому він не працює: не вказано електронну пошту або пароль, вхід відхилено, потрібен код входу з листа або вичерпано квоту запитів.",
+        "zh-cn": "Zoe Phase 2 不再提供 `chargingStop` 按钮。车辆会忽略该请求并继续充电。该按钮会在下次启动时移除；结束充电的其他方法见 README。\n在 admin 8.4.0 及更高版本的 “Health” 页面上，适配器会说明其无法工作的原因：缺少邮箱或密码、登录被拒绝、需要邮件登录验证码，或请求配额已用完。"
+      },
       "1.1.1": {
         "en": "The buttons that read the battery, climate control or location status no longer fail now and then with a timeout error.",
         "de": "Die Knöpfe, die den Status von Batterie, Klimatisierung oder Standort lesen, scheitern nicht mehr ab und zu mit einem Timeout-Fehler.",
@@ -80,19 +93,6 @@
         "pl": "Nagłówki API dopasowane do aplikacji Android My Renault (User-Agent okhttp/5.3.0, X-Amzn-Trace-Id)",
         "uk": "Заголовки API приведені у відповідність з Android-застосунком My Renault (User-Agent okhttp/5.3.0, X-Amzn-Trace-Id)",
         "zh-cn": "API 头与 My Renault 安卓应用对齐（User-Agent okhttp/5.3.0, X-Amzn-Trace-Id）"
-      },
-      "0.0.22": {
-        "en": "add error log",
-        "de": "Fehlerprotokoll hinzugefügt",
-        "ru": "Добавлено журналирование ошибок",
-        "pt": "Adicionado registo de erros",
-        "nl": "Foutlogboek toegevoegd",
-        "fr": "Journal d'erreurs ajouté",
-        "it": "Aggiunto log degli errori",
-        "es": "Añadido registro de errores",
-        "pl": "Dodano dziennik błędów",
-        "uk": "Додано журнал помилок",
-        "zh-cn": "添加错误日志"
       }
     },
     "titleLang": {

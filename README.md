@@ -196,7 +196,7 @@ above; the adapter does not create it, and removes it if an older version had cr
   ### **WORK IN PROGRESS**
 -->
 
-### **WORK IN PROGRESS**
+### 1.2.0 (2026-12-18)
 
 - The Zoe phase 2 no longer gets the `chargingStop` button. The car ignored the request and kept charging. The button is removed on the next start; see the README for another way to end a charge.
 - On the "Health" page of admin 8.4.0 and later, the adapter tells why it is not working: email or password missing, login rejected, login code by email needed, or request quota used up.
@@ -252,10 +252,6 @@ above; the adapter does not create it, and removes it if an older version had cr
 - (typhosj) no longer write password, session cookie, id token or account data into the log
 - (typhosj) add missing admin translations, remove unused dependencies
 - (typhosj) require Node.js 22 or newer, test with Node.js 26, update dependencies
-
-### 0.0.24
-
-- (TA2k) add Alpine support: brand selection (Alpine accounts use the same Renault Gigya/Kamereon tenant, only product/account type MYALPINE differs)
 
 [Older changelogs can be found here](CHANGELOG_OLD.md)
 
